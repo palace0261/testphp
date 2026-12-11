@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ilogen 주문 등록 - 단건 입력</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus,
+        input[type="email"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #f3f4f6;
+            color: #666;
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-reset:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-test {
+            background: #10b981;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-test:hover {
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert.info {
+            background: #dbeafe;
+            color: #0c4a6e;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .alert.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .status {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e5e7eb;
+        }
+
+        .status-indicator.active {
+            background: #10b981;
+        }
+
+        .status-indicator.pending {
+            background: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f4f6;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #0369a1;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            font-size: 12px;
+        }
+
+        .breadcrumb {
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb span {
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 ilogen 주문 등록</h1>
+            <p>예약관리 → 주문등록/출력(단건) 자동 입력</p>
+            <div class="breadcrumb">
+                ilogen 로그인 → 예약관리 → 주문등록/출력(단건)
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="alert" id="alert"></div>
+
+            <div class="info-box">
+                <strong>📝 입력 안내:</strong><br>
+                다음 정보를 입력한 후 "ilogen에 등록" 버튼을 클릭하면,<br>
+                자동으로 ilogen 사이트에 로그인하여 주문을 등록합니다.
+            </div>
+
+            <form id="orderForm">
+                <div class="section-title">🔐 로그인 정보</div>
+
+                <div class="form-group">
+                    <label for="userId">ilogen ID <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="userId" 
+                        placeholder="예: 20354189"
+                        value="20354189"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="userPassword">비밀번호 <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="userPassword" 
+                        placeholder="ilogen 비밀번호"
+                        required
+                    >
+                </div>
+
+                <hr style="margin: 30px 0; border: none; border-top: 2px solid #f3f4f6;">
+
+                <div class="section-title">📋 주문 정보</div>
+
+                <div class="form-group">
+                    <label for="orderDate">주문 날짜 <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="orderDate" 
+                        placeholder="예: 2026-11-12"
+                        value=""
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="orderId">주문번호 <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="orderId" 
+                        placeholder="예: ORD-20261112-001"
+                        required
+                    >
+                </div>
+
+                <hr style="margin: 30px 0; border: none; border-top: 2px solid #f3f4f6;">
+
+                <div class="section-title">👤 수하인 정보</div>
+
+                <div class="form-group">
+                    <label for="consigneeName">수하인명 <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="consigneeName" 
+                        placeholder="예: 홍길동"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="consigneePhone">전화번호 <span class="required">*</span></label>
+                    <input 
+                        type="tel" 
+                        id="consigneePhone" 
+                        placeholder="예: 010-1234-5678"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="consigneeAddress">주소 <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="consigneeAddress" 
+                        placeholder="예: 서울시 강남구 강남대로 123"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="consigneeEmail">이메일</label>
+                    <input 
+                        type="email" 
+                        id="consigneeEmail" 
+                        placeholder="예: customer@example.com"
+                    >
+                </div>
+
+                <hr style="margin: 30px 0; border: none; border-top: 2px solid #f3f4f6;">
+
+                <div class="section-title">📦 상품 정보</div>
+
+                <div class="form-group">
+                    <label for="productInfo">상품명 <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="productInfo" 
+                        placeholder="예: 전자제품"
+                        required
+                    >
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantity">수량 <span class="required">*</span></label>
+                        <input 
+                            type="text" 
+                            id="quantity" 
+                            placeholder="예: 1"
+                            value="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight">무게(kg)</label>
+                        <input 
+                            type="text" 
+                            id="weight" 
+                            placeholder="예: 2.5"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="memo">특수 요청사항</label>
+                    <textarea 
+                        id="memo" 
+                        placeholder="배송 시 특수 요청사항이 있으면 입력하세요..."
+                    ></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-test" onclick="testLogin()">🔐 로그인 테스트</button>
+                    <div style="flex: 1;"></div>
+                    <button type="reset" class="btn-reset">초기화</button>
+                    <button type="button" class="btn-submit" onclick="submitOrder()">📤 ilogen에 등록</button>
+                </div>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px;">ilogen 사이트에 접속 중...</p>
+            </div>
+
+            <div class="status" id="status" style="display: none;">
+                <div class="status-title">📊 처리 상태</div>
+                <div class="status-item">
+                    <div class="status-indicator" id="indicator1"></div>
+                    <span id="status1">대기 중...</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-indicator" id="indicator2"></div>
+                    <span id="status2">대기 중...</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-indicator" id="indicator3"></div>
+                    <span id="status3">대기 중...</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-indicator" id="indicator4"></div>
+                    <span id="status4">대기 중...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>💻 ilogen 자동 주문 등록 시스템 © 2026</p>
+    </footer>
+
+    <script>
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const dateStr = today.toISOString().split('T')[0];
+            document.getElementById('orderDate').value = dateStr;
+        });
+
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            alert.style.display = 'block';
+            
+            if (type !== 'error') {
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 4000);
+            }
+        }
+
+        function updateStatus(step, status, message) {
+            const indicators = ['indicator1', 'indicator2', 'indicator3', 'indicator4'];
+            const statuses = ['status1', 'status2', 'status3', 'status4'];
+            
+            if (step >= 1 && step <= 4) {
+                const indicator = document.getElementById(indicators[step - 1]);
+                const statusEl = document.getElementById(statuses[step - 1]);
+                
+                if (status === 'active') {
+                    indicator.className = 'status-indicator active';
+                } else if (status === 'pending') {
+                    indicator.className = 'status-indicator pending';
+                } else if (status === 'error') {
+                    indicator.className = 'status-indicator';
+                    indicator.style.background = '#ef4444';
+                }
+                
+                statusEl.textContent = message;
+            }
+        }
+
+        function testLogin() {
+            const userId = document.getElementById('userId').value;
+            const password = document.getElementById('userPassword').value;
+
+            if (!userId || !password) {
+                showAlert('ID와 비밀번호를 입력하세요', 'warning');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('status').style.display = 'block';
+            
+            updateStatus(1, 'pending', 'ilogen에 접속 중...');
+            updateStatus(2, 'active', '대기 중');
+            updateStatus(3, 'active', '대기 중');
+            updateStatus(4, 'active', '대기 중');
+
+            fetch('./ilogen_submit_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'test_login',
+                    user_id: userId,
+                    password: password
+                })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    if (data.success) {
+                        updateStatus(1, 'active', '✅ ilogen 접속 성공');
+                        showAlert('✅ 로그인 테스트 성공!', 'success');
+                    } else {
+                        updateStatus(1, 'error', '❌ ilogen 접속 실패');
+                        showAlert('❌ ' + data.error, 'error');
+                        document.getElementById('status').style.display = 'none';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('status').style.display = 'none';
+                    updateStatus(1, 'error', '❌ 오류 발생');
+                    showAlert('오류: ' + err.message, 'error');
+                });
+        }
+
+        function submitOrder() {
+            // 필수 필드 검증
+            const required = ['userId', 'userPassword', 'orderId', 'consigneeName', 'consigneePhone', 'consigneeAddress', 'productInfo'];
+            for (const field of required) {
+                if (!document.getElementById(field).value) {
+                    showAlert(`${field}을(를) 입력하세요`, 'warning');
+                    return;
+                }
+            }
+
+            // 데이터 수집
+            const orderData = {
+                action: 'submit_order',
+                user_id: document.getElementById('userId').value,
+                password: document.getElementById('userPassword').value,
+                order_id: document.getElementById('orderId').value,
+                order_date: document.getElementById('orderDate').value,
+                consignee_name: document.getElementById('consigneeName').value,
+                consignee_phone: document.getElementById('consigneePhone').value,
+                consignee_address: document.getElementById('consigneeAddress').value,
+                consignee_email: document.getElementById('consigneeEmail').value,
+                product_info: document.getElementById('productInfo').value,
+                quantity: document.getElementById('quantity').value,
+                weight: document.getElementById('weight').value,
+                memo: document.getElementById('memo').value
+            };
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('status').style.display = 'block';
+            
+            updateStatus(1, 'pending', 'ilogen에 접속 중...');
+            updateStatus(2, 'active', '대기 중');
+            updateStatus(3, 'active', '대기 중');
+            updateStatus(4, 'active', '대기 중');
+
+            fetch('./ilogen_submit_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        updateStatus(1, 'active', '✅ ilogen 접속 완료');
+                        updateStatus(2, 'pending', '예약관리 메뉴 이동 중...');
+                        
+                        setTimeout(() => {
+                            updateStatus(2, 'active', '✅ 메뉴 이동 완료');
+                            updateStatus(3, 'pending', '주문 정보 입력 중...');
+                            
+                            setTimeout(() => {
+                                updateStatus(3, 'active', '✅ 정보 입력 완료');
+                                updateStatus(4, 'pending', '주문 등록 중...');
+                                
+                                setTimeout(() => {
+                                    updateStatus(4, 'active', '✅ 주문 등록 완료');
+                                    document.getElementById('loading').style.display = 'none';
+                                    showAlert('✅ ilogen에 주문이 등록되었습니다!', 'success');
+                                    
+                                    // 폼 초기화
+                                    setTimeout(() => {
+                                        document.getElementById('orderForm').reset();
+                                        document.getElementById('status').style.display = 'none';
+                                        const today = new Date();
+                                        document.getElementById('orderDate').value = today.toISOString().split('T')[0];
+                                    }, 2000);
+                                }, 1500);
+                            }, 1500);
+                        }, 1500);
+                    } else {
+                        document.getElementById('loading').style.display = 'none';
+                        updateStatus(1, 'error', '❌ ' + (data.error || '오류 발생'));
+                        showAlert('❌ ' + data.error, 'error');
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('loading').style.display = 'none';
+                    showAlert('오류: ' + err.message, 'error');
+                });
+        }
+
+        // Enter 키로 제출
+        document.getElementById('orderForm').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                submitOrder();
+            }
+        });
+    </script>
+</body>
+</html>

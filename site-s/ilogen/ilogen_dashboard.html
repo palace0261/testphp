@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ilogen 대시보드 - 배송 및 주문 관리</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.active {
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-indicator.error {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .card-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        input, select, button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        select {
+            cursor: pointer;
+            background: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.processing {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+
+        .status-badge.delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.cancelled {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .login-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .login-section h2 {
+            margin-bottom: 20px;
+        }
+
+        .login-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .login-form input {
+            background: white;
+            color: #333;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .login-form button {
+            background: white;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert.info {
+            background: #dbeafe;
+            color: #0c4a6e;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-size: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .update-now {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .last-update {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📦 ilogen 배송 관리 대시보드</h1>
+            <p style="color: #666; margin-top: 5px;">ilogen 로그인 정보 연결 및 배송 현황 모니터링</p>
+            
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-indicator" id="dbStatus"></div>
+                    <span>데이터베이스: <span id="dbStatusText">확인 중...</span></span>
+                </div>
+                <div class="status-item">
+                    <div class="status-indicator" id="loginStatus"></div>
+                    <span>로그인: <span id="loginStatusText">확인 중...</span></span>
+                </div>
+                <div class="last-update">
+                    마지막 업데이트: <span id="lastUpdate">-</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="alert" id="alert"></div>
+
+        <!-- 로그인 섹션 -->
+        <div class="login-section">
+            <h2>🔐 ilogen 로그인</h2>
+            <div class="login-form">
+                <input type="text" id="loginUserId" placeholder="ilogen ID (예: 20354189)" value="20354189">
+                <input type="password" id="loginPassword" placeholder="비밀번호">
+                <button onclick="handleLogin()">로그인</button>
+                <button onclick="checkLoginStatus()" style="background: rgba(255,255,255,0.2);">상태 확인</button>
+            </div>
+        </div>
+
+        <!-- 대시보드 -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-title">📊 전체 주문</div>
+                <div class="card-number" id="totalOrders">0</div>
+                <div class="card-sub">총 주문 건수</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">✅ 배송 완료</div>
+                <div class="card-number" id="deliveredOrders">0</div>
+                <div class="card-sub">완료된 배송</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⏳ 진행 중</div>
+                <div class="card-number" id="pendingOrders">0</div>
+                <div class="card-sub">배송 예정 및 진행중</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📅 예약</div>
+                <div class="card-number" id="totalReservations">0</div>
+                <div class="card-sub">총 예약 건수</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🚚 배송 추적</div>
+                <div class="card-number" id="totalTracking">0</div>
+                <div class="card-sub">추적 정보</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📝 최근 로그</div>
+                <div class="card-number" id="recentLogs">0</div>
+                <div class="card-sub">수집 로그</div>
+            </div>
+        </div>
+
+        <!-- 주문 조회 -->
+        <div class="section">
+            <div class="section-title">📋 주문 조회</div>
+            
+            <div class="filters">
+                <select id="orderStatus">
+                    <option value="">전체 상태</option>
+                    <option value="예약">예약</option>
+                    <option value="진행중">진행중</option>
+                    <option value="완료">완료</option>
+                    <option value="취소">취소</option>
+                </select>
+
+                <select id="deliveryStatus">
+                    <option value="">전체 배송 상태</option>
+                    <option value="배송예정">배송예정</option>
+                    <option value="진행중">배송중</option>
+                    <option value="배송완료">배송완료</option>
+                    <option value="배송실패">배송실패</option>
+                </select>
+
+                <button onclick="loadOrders()">🔍 조회</button>
+                <button onclick="loadOrders()" style="background: rgba(102, 126, 234, 0.2); color: #667eea;">🔄 새로고침</button>
+            </div>
+
+            <div id="ordersContainer" class="table-container">
+                <div class="empty-message">데이터를 조회하려면 '조회' 버튼을 클릭하세요.</div>
+            </div>
+        </div>
+
+        <!-- 배송 추적 -->
+        <div class="section">
+            <div class="section-title">🚚 배송 추적 현황</div>
+            
+            <div class="filters">
+                <select id="trackingStatus">
+                    <option value="">전체 상태</option>
+                    <option value="접수">접수</option>
+                    <option value="픽업">픽업</option>
+                    <option value="분류">분류</option>
+                    <option value="배송중">배송중</option>
+                    <option value="배송완료">배송완료</option>
+                </select>
+
+                <button onclick="loadTracking()">🔍 조회</button>
+                <button onclick="loadTracking()" style="background: rgba(102, 126, 234, 0.2); color: #667eea;">🔄 새로고침</button>
+            </div>
+
+            <div id="trackingContainer" class="table-container">
+                <div class="empty-message">데이터를 조회하려면 '조회' 버튼을 클릭하세요.</div>
+            </div>
+        </div>
+
+        <!-- 수집 로그 -->
+        <div class="section">
+            <div class="section-title">📝 수집 로그</div>
+            
+            <div class="filters">
+                <select id="logType">
+                    <option value="">전체 타입</option>
+                    <option value="login">로그인</option>
+                    <option value="order">주문</option>
+                    <option value="tracking">배송추적</option>
+                </select>
+
+                <button onclick="loadLogs()">🔍 조회</button>
+            </div>
+
+            <div id="logsContainer" class="table-container">
+                <div class="empty-message">데이터를 조회하려면 '조회' 버튼을 클릭하세요.</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>💻 ilogen 배송 관리 시스템 © 2026</p>
+        <p style="font-size: 12px; margin-top: 5px;">자동 수집 주기: 5초 | 마지막 업데이트: <span id="footerTime">-</span></p>
+    </footer>
+
+    <script>
+        const API_URL = './ilogenapi.php';
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            checkDatabaseConnection();
+            checkLoginStatus();
+            loadStats();
+            
+            // 10초마다 자동 새로고침
+            setInterval(() => {
+                loadStats();
+                updateFooter();
+            }, 10000);
+            
+            updateFooter();
+        });
+
+        function updateFooter() {
+            const now = new Date();
+            document.getElementById('footerTime').textContent = now.toLocaleTimeString('ko-KR');
+        }
+
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            alert.style.display = 'block';
+            
+            if (type !== 'error') {
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function checkDatabaseConnection() {
+            fetch(`${API_URL}?action=test_connection`)
+                .then(r => r.json())
+                .then(data => {
+                    const status = document.getElementById('dbStatus');
+                    const text = document.getElementById('dbStatusText');
+                    
+                    if (data.success) {
+                        status.className = 'status-indicator active';
+                        text.textContent = '정상';
+                    } else {
+                        status.className = 'status-indicator error';
+                        text.textContent = '오류';
+                    }
+                })
+                .catch(err => {
+                    const status = document.getElementById('dbStatus');
+                    const text = document.getElementById('dbStatusText');
+                    status.className = 'status-indicator error';
+                    text.textContent = '연결 실패';
+                });
+        }
+
+        function checkLoginStatus() {
+            fetch(`${API_URL}?action=get_login_status`)
+                .then(r => r.json())
+                .then(data => {
+                    const status = document.getElementById('loginStatus');
+                    const text = document.getElementById('loginStatusText');
+                    
+                    if (data.data?.is_logged_in) {
+                        status.className = 'status-indicator active';
+                        text.textContent = `로그인됨 (${data.data.user_id})`;
+                    } else {
+                        status.className = 'status-indicator error';
+                        text.textContent = '로그인 안됨';
+                    }
+                })
+                .catch(err => {
+                    const status = document.getElementById('loginStatus');
+                    const text = document.getElementById('loginStatusText');
+                    status.className = 'status-indicator error';
+                    text.textContent = '확인 실패';
+                });
+        }
+
+        function handleLogin() {
+            const userId = document.getElementById('loginUserId').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!userId) {
+                showAlert('ID를 입력하세요', 'error');
+                return;
+            }
+
+            fetch(`${API_URL}?action=save_login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    user_name: userId
+                })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('✅ 로그인 정보가 저장되었습니다', 'success');
+                        document.getElementById('loginPassword').value = '';
+                        checkLoginStatus();
+                        loadStats();
+                    } else {
+                        showAlert('❌ ' + data.error, 'error');
+                    }
+                })
+                .catch(err => showAlert('오류: ' + err.message, 'error'));
+        }
+
+        function loadStats() {
+            fetch(`${API_URL}?action=get_stats`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        const stats = data.data;
+                        document.getElementById('totalOrders').textContent = stats.total_orders || 0;
+                        document.getElementById('deliveredOrders').textContent = stats.delivered_orders || 0;
+                        document.getElementById('pendingOrders').textContent = stats.pending_orders || 0;
+                        document.getElementById('totalReservations').textContent = stats.total_reservations || 0;
+                        document.getElementById('totalTracking').textContent = stats.total_tracking || 0;
+                        document.getElementById('recentLogs').textContent = (stats.recent_logs?.length || 0);
+                        
+                        document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('ko-KR');
+                    }
+                })
+                .catch(err => console.error('통계 로드 오류:', err));
+        }
+
+        function loadOrders() {
+            const status = document.getElementById('orderStatus').value;
+            const deliveryStatus = document.getElementById('deliveryStatus').value;
+            
+            let url = `${API_URL}?action=get_orders`;
+            if (status) url += `&status=${status}`;
+            if (deliveryStatus) url += `&delivery_status=${deliveryStatus}`;
+
+            document.getElementById('ordersContainer').innerHTML = '<div class="loading"><div class="spinner"></div> 로딩 중...</div>';
+
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.data.orders.length > 0) {
+                        let html = '<table><thead><tr><th>주문ID</th><th>고객명</th><th>수하인명</th><th>주문일</th><th>상태</th><th>배송상태</th><th>배송예정일</th></tr></thead><tbody>';
+                        
+                        data.data.orders.forEach(order => {
+                            const statusBadge = getStatusBadge(order.status);
+                            const deliveryBadge = getStatusBadge(order.delivery_status);
+                            
+                            html += `<tr>
+                                <td>${order.order_id}</td>
+                                <td>${order.customer_name || '-'}</td>
+                                <td>${order.consignee_name || '-'}</td>
+                                <td>${order.order_date || '-'}</td>
+                                <td><span class="status-badge ${statusBadge}">${order.status || '-'}</span></td>
+                                <td><span class="status-badge ${deliveryBadge}">${order.delivery_status || '-'}</span></td>
+                                <td>${order.delivery_date || '-'}</td>
+                            </tr>`;
+                        });
+                        
+                        html += '</tbody></table>';
+                        document.getElementById('ordersContainer').innerHTML = html;
+                    } else {
+                        document.getElementById('ordersContainer').innerHTML = '<div class="empty-message">조회 결과가 없습니다.</div>';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('ordersContainer').innerHTML = `<div class="empty-message">오류: ${err.message}</div>`;
+                });
+        }
+
+        function loadTracking() {
+            const status = document.getElementById('trackingStatus').value;
+            
+            let url = `${API_URL}?action=get_tracking`;
+            if (status) url += `&current_status=${status}`;
+
+            document.getElementById('trackingContainer').innerHTML = '<div class="loading"><div class="spinner"></div> 로딩 중...</div>';
+
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.data.trackings.length > 0) {
+                        let html = '<table><thead><tr><th>추적번호</th><th>주문ID</th><th>현재상태</th><th>위치</th><th>예상배송</th><th>마지막업데이트</th></tr></thead><tbody>';
+                        
+                        data.data.trackings.forEach(tracking => {
+                            html += `<tr>
+                                <td>${tracking.tracking_number || '-'}</td>
+                                <td>${tracking.order_id || '-'}</td>
+                                <td><span class="status-badge processing">${tracking.current_status || '-'}</span></td>
+                                <td>${tracking.current_location || '-'}</td>
+                                <td>${tracking.estimated_delivery || '-'}</td>
+                                <td>${tracking.last_update || '-'}</td>
+                            </tr>`;
+                        });
+                        
+                        html += '</tbody></table>';
+                        document.getElementById('trackingContainer').innerHTML = html;
+                    } else {
+                        document.getElementById('trackingContainer').innerHTML = '<div class="empty-message">조회 결과가 없습니다.</div>';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('trackingContainer').innerHTML = `<div class="empty-message">오류: ${err.message}</div>`;
+                });
+        }
+
+        function loadLogs() {
+            const logType = document.getElementById('logType').value;
+            
+            let url = `${API_URL}?action=get_collection_logs&limit=50`;
+            if (logType) url += `&log_type=${logType}`;
+
+            document.getElementById('logsContainer').innerHTML = '<div class="loading"><div class="spinner"></div> 로딩 중...</div>';
+
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.data.logs.length > 0) {
+                        let html = '<table><thead><tr><th>타입</th><th>상태</th><th>메시지</th><th>건수</th><th>실행시간</th><th>생성시간</th></tr></thead><tbody>';
+                        
+                        data.data.logs.forEach(log => {
+                            const statusBadge = log.status === 'success' ? 'delivered' : (log.status === 'error' ? 'cancelled' : 'pending');
+                            
+                            html += `<tr>
+                                <td>${log.log_type}</td>
+                                <td><span class="status-badge ${statusBadge}">${log.status}</span></td>
+                                <td>${log.message || '-'}</td>
+                                <td>${log.data_count || 0}</td>
+                                <td>${log.execution_time_ms || 0}ms</td>
+                                <td>${log.created_at || '-'}</td>
+                            </tr>`;
+                        });
+                        
+                        html += '</tbody></table>';
+                        document.getElementById('logsContainer').innerHTML = html;
+                    } else {
+                        document.getElementById('logsContainer').innerHTML = '<div class="empty-message">로그가 없습니다.</div>';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('logsContainer').innerHTML = `<div class="empty-message">오류: ${err.message}</div>`;
+                });
+        }
+
+        function getStatusBadge(status) {
+            if (!status) return 'pending';
+            const lower = status.toLowerCase();
+            if (lower.includes('완료')) return 'delivered';
+            if (lower.includes('취소')) return 'cancelled';
+            if (lower.includes('진행')) return 'processing';
+            return 'pending';
+        }
+    </script>
+</body>
+</html>
