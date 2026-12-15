@@ -161,7 +161,7 @@ function failureMessage(array $reports): string
 
 function sendFlow(array $reports): array
 {
-    $key = 'flowapistage';
+    $key = setting('flowapistage');
     $registerId = 'stage516@naver.com';
     $room = '4410799';
     if (!preg_match('/^[0-9]{1,15}$/D', $room)) {

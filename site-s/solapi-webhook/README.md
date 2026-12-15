@@ -13,7 +13,8 @@
 | --- | --- |
 | `MDB_PASS` | 새 DB에 해당하는 비밀번호 시크릿 연결 |
 | 웹훅 서명 키 | 환경변수가 아니라 `webhook.php`에 직접 지정 (솔라피 콘솔에 표시되는 X-Solapi-Secret 해시값) |
-| Flow API 키·작성자·채팅방 | 환경변수가 아니라 `common.php`의 `sendFlow`에 직접 지정 (`flowapistage`, `stage516@naver.com`, `4410799`) |
+| Flow API 키 | 환경변수 `flowapistage` |
+| Flow 작성자·채팅방 | 환경변수가 아니라 `common.php`의 `sendFlow`에 직접 지정 (`stage516@naver.com`, `4410799`) |
 | `SOLAPI_ADMIN_PASSWORD_HASH` | 관리 페이지 비밀번호의 PHP `password_hash` 결과 |
 
 클라우드타입 서비스 배포 설정의 환경변수 `MDB_PASS`에 새 DB의 비밀번호 시크릿을 연결한 뒤 다시 배포하세요. `.env`를 웹서비스의 공개 폴더나 Git에 올리지 마세요.
