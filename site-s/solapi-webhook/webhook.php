@@ -16,10 +16,7 @@ try {
         http_response_code(413);
         exit('Payload Too Large');
     }
-    if (!validSignature($body, $_SERVER['HTTP_X_SOLAPI_SIGNATURE'] ?? '', setting('SOLAPI_WEBHOOK_SECRET2'), time())) {
-        // TEMP 진단: 확인 후 삭제
-        error_log('solapi-webhook 401 header=' . (($_SERVER['HTTP_X_SOLAPI_SIGNATURE'] ?? '') !== '' ? 'yes' : 'no')
-            . ' server_sha1_prefix=' . substr(sha1(setting('SOLAPI_WEBHOOK_SECRET2')), 0, 8));
+    if (!validSignature($body, $_SERVER['HTTP_X_SOLAPI_SIGNATURE'] ?? '',     '33a089ba1a8b4f8f77d4eb2509b35102c551bcfe', time(), true)) {
         http_response_code(401);
         exit('Unauthorized');
     }

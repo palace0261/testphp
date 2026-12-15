@@ -77,7 +77,7 @@ function database(): PDO
     return $db;
 }
 
-function validSignature(string $body, string $header, string $secret, int $now): bool
+function validSignature(string $body, string $header, string $secret, int $now, bool $secretIsSigningKey = false): bool
 {
     $parts = [];
     foreach (explode(',', $header) as $part) {
@@ -94,7 +94,7 @@ function validSignature(string $body, string $header, string $secret, int $now):
         abs($now - (int)$timestamp) > 300) {
         return false;
     }
-    return hash_equals(hash_hmac('sha256', $timestamp . '.' . $body, sha1($secret)), $signature);
+    return hash_equals(hash_hmac('sha256', $timestamp . '.' . $body, $secretIsSigningKey ? $secret : sha1($secret)), $signature);
 }
 
 function parseReports(string $body): array
