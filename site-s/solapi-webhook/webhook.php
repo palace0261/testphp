@@ -16,7 +16,7 @@ try {
         http_response_code(413);
         exit('Payload Too Large');
     }
-    if (!validSignature($body, $_SERVER['HTTP_X_SOLAPI_SIGNATURE'] ?? '',     '33a089ba1a8b4f8f77d4eb2509b35102c551bcfe', time(), true)) {
+    if (!validSignature($body, $_SERVER['HTTP_X_SOLAPI_SIGNATURE'] ?? '', '33a089ba1a8b4f8f77d4eb2509b35102c551bcfe', time(), true)) {
         http_response_code(401);
         exit('Unauthorized');
     }
