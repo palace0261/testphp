@@ -112,7 +112,7 @@ function parseReports(string $body): array
         $fields = ['messageId' => 128, 'type' => 32, 'to' => 32, 'statusCode' => 16, 'statusMessage' => 500];
         foreach ($fields as $field => $limit) {
             if (!isset($report[$field]) || !is_string($report[$field]) ||
-                mb_strlen($report[$field], 'UTF-8') > $limit) {
+                textLength($report[$field]) > $limit) {
                 throw new InvalidArgumentException("Invalid report field: $field");
             }
         }
@@ -122,6 +122,16 @@ function parseReports(string $body): array
         $parsed[] = $report;
     }
     return $parsed;
+}
+
+function textLength(string $text): int
+{
+    return (int)preg_match_all('/./us', $text);
+}
+
+function textCut(string $text, int $length): string
+{
+    return preg_match('/^.{0,' . $length . '}/us', $text, $match) === 1 ? $match[0] : '';
 }
 
 function isFailure(string $statusCode): bool
@@ -140,7 +150,7 @@ function failureMessage(array $reports): string
     foreach (array_slice($reports, 0, 10) as $report) {
         $lines[] = '메시지 ID: ' . safeText($report['message_id']);
         $lines[] = '수신번호: ' . safeText($report['recipient']);
-        $lines[] = '실패: ' . safeText($report['status_code']) . ' ' . mb_substr(safeText($report['status_message']), 0, 200, 'UTF-8');
+        $lines[] = '실패: ' . safeText($report['status_code']) . ' ' . textCut(safeText($report['status_message']), 200);
         $lines[] = '';
     }
     if (count($reports) > 10) {
