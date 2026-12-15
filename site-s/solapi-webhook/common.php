@@ -161,11 +161,11 @@ function failureMessage(array $reports): string
 
 function sendFlow(array $reports): array
 {
-    $key = setting('SOLAPI_FLOW_API_KEY');
-    $registerId = setting('SOLAPI_FLOW_REGISTER_ID', 'stage516@naver.com');
-    $room = setting('SOLAPI_FLOW_ROOM_ID', '4410799');
+    $key = 'flowapistage';
+    $registerId = 'stage516@naver.com';
+    $room = '4410799';
     if (!preg_match('/^[0-9]{1,15}$/D', $room)) {
-        throw new RuntimeException('Invalid SOLAPI_FLOW_ROOM_ID');
+        throw new RuntimeException('Invalid Flow room id');
     }
     $body = json_encode(['registerId' => $registerId, 'contents' => failureMessage($reports)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     $curl = curl_init('https://api.flow.team/v1/chats/' . $room . '/messages');

@@ -35,11 +35,16 @@ try {
         recipient = IF(status_code IN ('2000','3000') AND VALUES(status_code) NOT IN ('2000','3000'), VALUES(recipient), recipient),
         status_message = IF(status_code IN ('2000','3000') AND VALUES(status_code) NOT IN ('2000','3000'), VALUES(status_message), status_message),
         status_code = IF(status_code IN ('2000','3000') AND VALUES(status_code) NOT IN ('2000','3000'), VALUES(status_code), status_code)");
+    $lookup = $db->prepare('SELECT id FROM solapi_reports WHERE message_id = ?');
     foreach ($reports as $report) {
         $failure = isFailure($report['statusCode']);
         $insert->execute([$report['messageId'], $report['type'], $report['to'], $report['statusCode'], $report['statusMessage'], $failure ? 'pending' : 'not_needed']);
         if ($failure && $insert->rowCount() > 0) {
-            $newFailures[] = $db->lastInsertId();
+            $lookup->execute([$report['messageId']]);
+            $id = $lookup->fetchColumn();
+            if ($id !== false) {
+                $newFailures[] = (int)$id;
+            }
         }
     }
     $db->commit();
