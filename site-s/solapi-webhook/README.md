@@ -7,27 +7,23 @@
 1. PHP 8.1 이상과 `pdo_mysql`, `curl`, `mbstring`, `openssl` 확장, HTTPS 도메인, 영구 MySQL/MariaDB를 준비합니다. DB 접속 정보를 소스에 넣지 않습니다.
 2. `schema.sql`을 해당 DB에서 **한 번 실행**합니다. 기존 테이블을 삭제하지 않습니다.
 3. 이 폴더의 `common.php`, `webhook.php`, `index.php`를 PHP 웹서비스에 같은 폴더로 업로드합니다. `schema.sql`은 DB 설정용이고 `tests`와 이 문서는 서비스에 업로드할 필요가 없습니다.
-4. 서비스 환경변수를 설정하고 서비스를 재시작합니다. DB 접속 정보와 Flow 작성자·채팅방은 아래 기본값이 코드에 입력되어 있으므로 변경할 때만 환경변수로 설정합니다. 빈 값으로 설정하면 기본값 대신 설정 오류가 발생합니다.
+4. 서비스 환경변수를 설정하고 서비스를 재시작합니다. DB 호스트·포트·이름·사용자는 PHP에 지정되어 있습니다. Flow 작성자·채팅방은 아래 기본값을 변경할 때만 환경변수로 설정합니다. 빈 값으로 설정하면 기본값 대신 설정 오류가 발생합니다.
 
 | 환경변수 | 값 |
 | --- | --- |
-| `SOLAPI_DB_HOST` | 기본값 `svc.sel3.cloudtype.app` |
-| `SOLAPI_DB_PORT` | 기본값 `32013` |
-| `SOLAPI_DB_NAME` | 기본값 `sodabase` |
-| `SOLAPI_DB_USER` | 기본값 `sodabase` |
-| `SOLAPI_DB_PASSWORD` | DB 비밀번호. 클라우드타입 시크릿 `maria-soda-db-user-password` 연결 |
+| `MDB_PASS` | 새 DB에 해당하는 비밀번호 시크릿 연결 |
 | `SOLAPI_WEBHOOK_SECRET` | 새로 생성한 웹훅 시크릿. 솔라피에도 동일한 값 등록 |
 | `SOLAPI_FLOW_API_KEY` | Flow API 키. `flowapistage`가 Flow API 키 시크릿이면 연결 |
 | `SOLAPI_FLOW_REGISTER_ID` | 기본값 `stage516@naver.com` (해당 API 키로 메시지 작성 권한 필요) |
 | `SOLAPI_FLOW_ROOM_ID` | 기본값 `4410799` |
 | `SOLAPI_ADMIN_PASSWORD_HASH` | 관리 페이지 비밀번호의 PHP `password_hash` 결과 |
 
-클라우드타입에서는 DB 시크릿의 이름을 PHP 환경변수 이름으로 쓰는 것이 아닙니다. 서비스 배포 설정의 환경변수 `SOLAPI_DB_PASSWORD`에 시크릿 `maria-soda-db-user-password`를 연결한 뒤 다시 배포하세요. `.env`를 웹서비스의 공개 폴더나 Git에 올리지 마세요.
+클라우드타입 서비스 배포 설정의 환경변수 `MDB_PASS`에 새 DB의 비밀번호 시크릿을 연결한 뒤 다시 배포하세요. `.env`를 웹서비스의 공개 폴더나 Git에 올리지 마세요.
 
 ### Windows 로컬 테스트
 
 Windows 로컬 Apache에서 `localhost`로 실행할 때는 이 폴더의 `.env`를 읽습니다. `.htaccess`가 파일 접근을 차단하며, 반드시 `http://localhost/qwe/site-s/solapi-webhook/.env`가 403을 반환하는지 확인하세요. Apache 설정에 따라 차단되지 않을 수 있습니다. `.env`는 Git이나 클라우드 서버에 업로드하지 마세요. 프로젝트 루트에 Composer 의존성의 `vendor/autoload.php`가 필요합니다. 이미 설정된 프로세스 환경변수는 `.env`보다 우선합니다. 다른 환경에서 파일을 사용하려면 웹 문서 루트 밖의 경로를 환경변수 솔라피 발송 결과
-Missing environment variable: SOLAPI_DB_PASSWORD
+Missing environment variable: MDB_PASS
 
 관리자 비밀번호 
  로그인`SOLAPI_ENV_FILE`로 지정하세요.

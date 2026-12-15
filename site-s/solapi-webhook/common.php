@@ -68,14 +68,10 @@ function setting(string $name, ?string $default = null): string
 
 function database(): PDO
 {
-    $port = setting('SOLAPI_DB_PORT', '32013');
-    if (!ctype_digit($port) || (int)$port < 1 || (int)$port > 65535) {
-        throw new RuntimeException('Invalid SOLAPI_DB_PORT');
-    }
     $db = new PDO(
-        'mysql:host=' . setting('SOLAPI_DB_HOST', 'svc.sel3.cloudtype.app') . ';port=' . $port . ';dbname=' . setting('SOLAPI_DB_NAME', 'sodabase') . ';charset=utf8mb4',
-        setting('SOLAPI_DB_USER', 'sodabase'),
-        setting('SOLAPI_DB_PASSWORD'),
+        'mysql:host=svc.sel4.cloudtype.app;port=31446;dbname=palace0261;charset=utf8mb4',
+        'palace0261',
+        setting('MDB_PASS'),
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]
     );
     return $db;

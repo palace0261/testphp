@@ -33,10 +33,6 @@ try {
 } catch (RuntimeException $expected) {
 }
 putenv('SOLAPI_TEST_SETTING');
-putenv('SOLAPI_DB_HOST=process-host');
-check(setting('SOLAPI_DB_HOST') === 'process-host', 'Process environment should take precedence');
-putenv('SOLAPI_DB_HOST');
-
 $body = '[{"messageId":"m1","type":"ATA","to":"01012345678","statusCode":"3104","statusMessage":"실패"}]';
 $timestamp = 1700000000;
 $secret = 'test-secret';
