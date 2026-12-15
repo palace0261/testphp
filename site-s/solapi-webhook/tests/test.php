@@ -9,6 +9,19 @@ function check(bool $condition, string $message): void
     }
 }
 
+$envFile = tempnam(sys_get_temp_dir(), 'solapi-env-');
+if ($envFile === false) {
+    throw new RuntimeException('Could not create temporary environment file');
+}
+try {
+    file_put_contents($envFile, "SOLAPI_TEST_FILE=from-file\nSOLAPI_TEST_OVERRIDE=from-file\n");
+    $values = loadEnvFile($envFile);
+    check($values['SOLAPI_TEST_FILE'] === 'from-file', 'Environment file was not loaded');
+    check($values['SOLAPI_TEST_OVERRIDE'] === 'from-file', 'Environment file value is missing');
+} finally {
+    unlink($envFile);
+}
+
 putenv('SOLAPI_TEST_SETTING');
 check(setting('SOLAPI_TEST_SETTING', 'default') === 'default', 'Default setting not used');
 putenv('SOLAPI_TEST_SETTING=override');
@@ -20,6 +33,9 @@ try {
 } catch (RuntimeException $expected) {
 }
 putenv('SOLAPI_TEST_SETTING');
+putenv('SOLAPI_DB_HOST=process-host');
+check(setting('SOLAPI_DB_HOST') === 'process-host', 'Process environment should take precedence');
+putenv('SOLAPI_DB_HOST');
 
 $body = '[{"messageId":"m1","type":"ATA","to":"01012345678","statusCode":"3104","statusMessage":"실패"}]';
 $timestamp = 1700000000;

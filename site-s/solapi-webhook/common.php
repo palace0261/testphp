@@ -1,9 +1,62 @@
 <?php
 declare(strict_types=1);
 
+function loadEnvFile(string $file, bool $localFile = false): array
+{
+    $resolved = realpath($file);
+    if ($resolved === false || !is_file($resolved) || !is_readable($resolved)) {
+        throw new RuntimeException('Cannot read the configured environment file');
+    }
+    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    if ($documentRoot !== false) {
+        $root = rtrim(str_replace('\\', '/', $documentRoot), '/') . '/';
+        $path = str_replace('\\', '/', $resolved);
+        if (PHP_OS_FAMILY === 'Windows') {
+            $root = strtolower($root);
+            $path = strtolower($path);
+        }
+        $allowedLocalFile = $localFile && PHP_OS_FAMILY === 'Windows'
+            && (PHP_SAPI === 'cli' || in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true))
+            && realpath(__DIR__ . DIRECTORY_SEPARATOR . '.env') === $resolved;
+        if (str_starts_with($path, $root) && !$allowedLocalFile) {
+            throw new RuntimeException('Environment file must be outside the web document root');
+        }
+    }
+    $autoload = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+    if (!is_file($autoload)) {
+        throw new RuntimeException('Composer autoload is required to read the environment file');
+    }
+    require_once $autoload;
+    return Dotenv\Dotenv::createArrayBacked(dirname($resolved), basename($resolved))->load();
+}
+
+function loadLocalEnv(): array
+{
+    static $values = null;
+    if ($values !== null) {
+        return $values;
+    }
+    $values = [];
+    $configured = getenv('SOLAPI_ENV_FILE');
+    if ($configured !== false && trim($configured) !== '') {
+        $values = loadEnvFile($configured);
+    } elseif (PHP_OS_FAMILY === 'Windows' &&
+        (PHP_SAPI === 'cli' || in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true))) {
+        $file = __DIR__ . DIRECTORY_SEPARATOR . '.env';
+        if (is_file($file)) {
+            $values = loadEnvFile($file, true);
+        }
+    }
+    return $values;
+}
+
 function setting(string $name, ?string $default = null): string
 {
+    $localEnv = loadLocalEnv();
     $value = getenv($name);
+    if ($value === false && array_key_exists($name, $localEnv)) {
+        $value = $localEnv[$name];
+    }
     if ($value === false && $default !== null) {
         return $default;
     }

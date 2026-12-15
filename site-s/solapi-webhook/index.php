@@ -5,7 +5,10 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-session_set_cookie_params(['secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+$localHttp = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+    && preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?$/iD', $_SERVER['HTTP_HOST'] ?? '')
+    && (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off');
+session_set_cookie_params(['secure' => !$localHttp, 'httponly' => true, 'samesite' => 'Strict']);
 session_start();
 
 function h(string $value): string

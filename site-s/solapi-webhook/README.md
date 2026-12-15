@@ -22,7 +22,19 @@
 | `SOLAPI_FLOW_ROOM_ID` | 기본값 `4410799` |
 | `SOLAPI_ADMIN_PASSWORD_HASH` | 관리 페이지 비밀번호의 PHP `password_hash` 결과 |
 
-웹훅 시크릿은 충분히 긴 무작위 문자열을 사용합니다. 예를 들어 로컬에서 `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`로 생성합니다. 관리 비밀번호 해시는 로컬 PHP 대화형 모드 `php -a`에서 `$p = readline('Password: '); echo password_hash($p, PASSWORD_DEFAULT), PHP_EOL;`로 생성합니다. 입력값은 터미널에 표시되니 주변에 노출되지 않도록 주의하세요. 해시와 비밀값은 Git이나 웹 공개 파일에 넣지 마세요.
+클라우드타입에서는 DB 시크릿의 이름을 PHP 환경변수 이름으로 쓰는 것이 아닙니다. 서비스 배포 설정의 환경변수 `SOLAPI_DB_PASSWORD`에 시크릿 `maria-soda-db-user-password`를 연결한 뒤 다시 배포하세요. `.env`를 웹서비스의 공개 폴더나 Git에 올리지 마세요.
+
+### Windows 로컬 테스트
+
+Windows 로컬 Apache에서 `localhost`로 실행할 때는 이 폴더의 `.env`를 읽습니다. `.htaccess`가 파일 접근을 차단하며, 반드시 `http://localhost/qwe/site-s/solapi-webhook/.env`가 403을 반환하는지 확인하세요. Apache 설정에 따라 차단되지 않을 수 있습니다. `.env`는 Git이나 클라우드 서버에 업로드하지 마세요. 프로젝트 루트에 Composer 의존성의 `vendor/autoload.php`가 필요합니다. 이미 설정된 프로세스 환경변수는 `.env`보다 우선합니다. 다른 환경에서 파일을 사용하려면 웹 문서 루트 밖의 경로를 환경변수 솔라피 발송 결과
+Missing environment variable: SOLAPI_DB_PASSWORD
+
+관리자 비밀번호 
+ 로그인`SOLAPI_ENV_FILE`로 지정하세요.
+
+`.env`에 실제 DB 비밀번호, Flow API 키, 웹훅 시크릿과 관리자 비밀번호 해시를 직접 입력해야 합니다. 빈 값으로는 DB나 외부 연동을 테스트할 수 없습니다. 웹훅은 공개 HTTPS 주소로 등록해야 하므로 로컬 웹페이지만 열어서는 솔라피 웹훅을 받을 수 없습니다.
+
+웹훅 시크릿은 충분히 긴 무작위 문자열을 사용합니다. 예를 들어 로컬에서 `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`로 생성합니다. 관리 비밀번호 해시는 로컬에서 `php -r "echo password_hash(trim(fgets(STDIN)), PASSWORD_DEFAULT), PHP_EOL;"`를 실행한 뒤 비밀번호를 입력해 생성합니다. 입력값은 터미널에 표시되니 주변에 노출되지 않도록 주의하세요. 해시와 비밀값은 Git이나 웹 공개 파일에 넣지 마세요.
 
 5. 솔라피 콘솔 Webhooks에 HTTPS 주소 `https://도메인/solapi-webhook/webhook.php`와 이벤트 `SINGLE-REPORT`, 위 시크릿을 등록합니다. 실제 URL은 배포 시 폴더 위치에 따라 달라집니다.
 6. `https://도메인/solapi-webhook/index.php`에서 관리자 비밀번호로 로그인해 수신 및 Flow 알림 상태를 확인합니다. 접근 가능한 사용자에게 수신번호가 보이므로 가능한 경우 추가로 IP/VPN 접근을 제한하세요. 로그인 제한은 서버가 보는 접속 IP 기준이므로 프록시 뒤에서 여러 사용자가 같은 IP로 보일 수 있습니다.
