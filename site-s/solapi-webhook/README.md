@@ -12,7 +12,7 @@
 | 환경변수 | 값 |
 | --- | --- |
 | `MDB_PASS` | 새 DB에 해당하는 비밀번호 시크릿 연결 |
-| `SOLAPI_WEBHOOK_SECRET` | 새로 생성한 웹훅 시크릿. 솔라피에도 동일한 값 등록 |
+| `SOLAPI_WEBHOOK_SECRET2` | 새로 생성한 웹훅 시크릿. 솔라피에도 동일한 값 등록 |
 | `SOLAPI_FLOW_API_KEY` | Flow API 키. `flowapistage`가 Flow API 키 시크릿이면 연결 |
 | `SOLAPI_FLOW_REGISTER_ID` | 기본값 `stage516@naver.com` (해당 API 키로 메시지 작성 권한 필요) |
 | `SOLAPI_FLOW_ROOM_ID` | 기본값 `4410799` |
