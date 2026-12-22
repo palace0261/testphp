@@ -167,12 +167,13 @@ if ($body === false) {
 }
 
 $apiKey = getenv('flowapistage');
-if ($apiKey === false || $apiKey === '') {
+if ($apiKey === false || trim($apiKey) === '') {
     error_log('flowapistage 환경 변수가 설정되지 않았습니다.');
     http_response_code(500);
     echo json_encode(['error' => '서버 설정 오류']);
     exit;
 }
+$apiKey = trim($apiKey);
 
 $url = 'https://api.flow.team/user/posts/projects/' . FLOW_PROJECT_ID . '/tasks';
 
