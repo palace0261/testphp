@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>환경변수 확인</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#11131b;color:#eef0f7;font:15px/1.55 system-ui,"Noto Sans KR",sans-serif}.card{width:min(560px,100%);padding:28px;border:1px solid #303547;border-radius:16px;background:#1a1e29;box-shadow:0 24px 70px #0005}.tag{color:#a99cff;font-size:12px;letter-spacing:.13em;font-weight:700}h1{font-size:27px;margin:7px 0}p{color:#a7afc0;margin:0 0 24px}label{display:block;margin-bottom:8px;font-size:13px;font-weight:650}form{display:flex;gap:10px}input{min-width:0;flex:1;border:1px solid #394155;border-radius:9px;background:#11151e;color:#fff;padding:12px;font:14px ui-monospace,Consolas,monospace;outline:none}input:focus{border-color:#9485ff;box-shadow:0 0 0 3px #9485ff22}button{border:0;border-radius:9px;background:#8978f8;color:white;font-weight:700;padding:0 17px;cursor:pointer}button:disabled{opacity:.6}.hint{font-size:12px;color:#8e98aa;margin:9px 0 0}.result{margin-top:22px;border:1px solid #303547;border-radius:10px;overflow:hidden}.head{padding:10px 13px;border-bottom:1px solid #303547;color:#b7bfd0;font-size:13px;display:flex;justify-content:space-between}.status{color:#929caf}pre{margin:0;padding:14px;min-height:60px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Consolas,monospace;color:#c6d0df}.note{font-size:12px;margin:14px 0 0;color:#8993a5}@media(max-width:440px){.card{padding:21px}form{flex-direction:column}button{padding:12px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="tag">LOCAL DEVELOPMENT TOOL</div>
+    <h1>환경변수 값 확인</h1>
+    <p>변수명을 입력하면 개발 서버의 실행 로그에 실제 값이 출력됩니다.</p>
+    <form id="form">
+      <div style="flex:1;min-width:0"><label for="key">환경변수명</label><input id="key" type="text" value="stage516key" placeholder="예: stage516key" autocomplete="off" required><div class="hint">서버 프로세스에 등록된 변수만 조회할 수 있습니다.</div></div>
+      <button id="submit" type="submit">값 확인</button>
+    </form>
+    <section class="result" aria-live="polite"><div class="head"><strong>실행 결과</strong><span class="status" id="status">대기 중</span></div><pre id="output">변수명을 입력하고 값 확인을 누르세요.</pre></section>
+    <p class="note">값은 서버 터미널 로그에만 출력됩니다. 이 도구는 로컬 개발 환경에서만 사용하세요.</p>
+  </main>
+  <script>
+    const form=document.querySelector('#form'),key=document.querySelector('#key'),button=document.querySelector('#submit'),statusEl=document.querySelector('#status'),output=document.querySelector('#output');
+    form.addEventListener('submit',async event=>{event.preventDefault();const name=key.value.trim();if(!name)return;button.disabled=true;statusEl.textContent='조회 중';output.textContent='';try{const response=await fetch('/__env-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});const data=await response.json();if(!response.ok)throw new Error(data.error||'요청 실패');statusEl.textContent='완료';output.textContent=data.found?'값을 서버 실행 로그에 출력했습니다.':`서버 환경변수에서 "${name}"을(를) 찾지 못했습니다.`}catch(error){statusEl.textContent='오류';output.textContent=`${error.message}\n\n이 페이지를 server.js로 실행한 로컬 서버에서 열어주세요.`}finally{button.disabled=false}});
+  </script>
+</body>
+</html>
