@@ -166,9 +166,7 @@ if ($body === false) {
     exit;
 }
 
-$envPath = __DIR__ . DIRECTORY_SEPARATOR . '.env';
-$env = is_readable($envPath) ? @parse_ini_file($envPath, false, INI_SCANNER_RAW) : false;
-$apiKey = is_array($env) ? ($env['flowapistage'] ?? '') : '';
+$apiKey = '';
 if (!is_string($apiKey) || trim($apiKey) === '') {
     error_log('Flow API 키가 설정되지 않았습니다.');
     http_response_code(500);
