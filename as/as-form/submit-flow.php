@@ -158,9 +158,6 @@ $body = json_encode([
     'title'    => $title,
     'contents' => $contents,
     'status'   => 'request',
-    'workers'  => [
-        ['workerId' => FLOW_WORKER_ID],
-    ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
 if ($body === false) {

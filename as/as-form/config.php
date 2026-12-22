@@ -3,7 +3,6 @@
 // .htaccess로 보호하거나, 웹 루트 바깥에 두는 것을 권장합니다.
 
 define('FLOW_PROJECT_ID', '2917572');
-define('FLOW_WORKER_ID', 'stage516@naver.com');
 
 // 솔라피(카카오 알림톡)
 define('SOLAPI_API_KEY', 'NCSEUH6EP4PWOTRL');
