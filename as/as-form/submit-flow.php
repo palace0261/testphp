@@ -157,7 +157,10 @@ if ($title === '' || $contents === '') {
 $body = json_encode([
     'title'    => $title,
     'contents' => $contents,
-    'status'   => 'request'
+    'status'   => 'request',
+    'workers'  => [
+        ['workerId' => FLOW_WORKER_ID],
+    ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
 if ($body === false) {
@@ -166,7 +169,7 @@ if ($body === false) {
     exit;
 }
 
-$apiKey = '';
+$apiKey = '2026110405366410000-d493014d-e212-4c89-870a-1f3fbde7373e';
 if (!is_string($apiKey) || trim($apiKey) === '') {
     error_log('Flow API 키가 설정되지 않았습니다.');
     http_response_code(500);
