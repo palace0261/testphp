@@ -166,9 +166,11 @@ if ($body === false) {
     exit;
 }
 
-$apiKey = getenv('flowapistage');
-if ($apiKey === false || trim($apiKey) === '') {
-    error_log('flowapistage 환경 변수가 설정되지 않았습니다.');
+$envPath = __DIR__ . DIRECTORY_SEPARATOR . '.env';
+$env = is_readable($envPath) ? @parse_ini_file($envPath, false, INI_SCANNER_RAW) : false;
+$apiKey = is_array($env) ? ($env['flowapistage'] ?? '') : '';
+if (!is_string($apiKey) || trim($apiKey) === '') {
+    error_log('Flow API 키가 설정되지 않았습니다.');
     http_response_code(500);
     echo json_encode(['error' => '서버 설정 오류']);
     exit;
@@ -190,7 +192,7 @@ curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
 $response = curl_exec($ch);
 $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $curlError = curl_error($ch);
-curl_close($ch);
+unset($ch);
 
 if ($response === false) {
     http_response_code(502);

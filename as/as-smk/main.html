@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 콜백</title>
+    <link rel="stylesheet" href="mk.css">
+</head>
+<body>
+    <main class="page">
+        <header class="page-header">
+            <span class="eyebrow" style="font-family: roboto;">SMART CALLBACK</span>
+            <h1 style="font-family: Isamanru; font-weight: 400;">스마트 콜백</h1>
+            <p>with SOLAPI</p>
+        </header>
+
+        <section class="intros" intro aria-label="소개">
+            <div>
+                <div class="intro-title">
+                    <svg class="kakao-channel-logo" viewBox="0 0 48 48" role="img"
+                         aria-label="카카오톡 채널">
+                        <rect width="48" height="48" rx="14" fill="#FEE500"/>
+                        <path d="M24 8.5c-8.3 0-15 5.3-15 11.9 0 4.4 3.2 8.1 8.1 10.1l-1.7 6.8 7.5-4.1H24c8.3 0 15-5.3 15-11.9S32.3 8.5 24 8.5Z"
+                              fill="#191600"/>
+                        <path d="M20 16.5v13m8-13v13m-11-8.5h14m-15 5h14"
+                              fill="none" stroke-linecap="round"
+                              stroke-width="2.4"/>
+                    </svg>
+                <div>
+                    <h2>카카오톡 알림톡 전송 서비스</h2>
+                <p>입력한 번호로 알림톡을 발송하는 서비스입니다.</p>
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="intros" intro aria-label="소개">
+            <div>
+                <div class="intro-title">
+                    <svg class="kakao-channel-logo" viewBox="0 0 48 48" role="img"
+                         aria-label="카카오톡 채널">
+                        <rect width="48" height="48" rx="14" fill="#FEE500"/>
+                        <path d="M24 8.5c-8.3 0-15 5.3-15 11.9 0 4.4 3.2 8.1 8.1 10.1l-1.7 6.8 7.5-4.1H24c8.3 0 15-5.3 15-11.9S32.3 8.5 24 8.5Z"
+                              fill="#191600"/>
+                        <path d="M20 16.5v13m8-13v13m-11-8.5h14m-15 5h14"
+                              fill="none" stroke-linecap="round"
+                              stroke-width="2.4"/>
+                    </svg>
+                <div>
+                    <h2>카카오톡 알림톡 전송 서비스</h2>
+                <p>입력한 번호로 알림톡을 발송하는 서비스입니다.</p>
+                </div>
+                </div>
+            </div>
+        </section>
+        
+
+        <section class="cards" aria-label="알림톡 발송">
+            <input class="view-toggle" type="checkbox" id="business-focus"
+                   aria-label="사업자 고객 카드를 펼치거나 접기">
+
+            <article class="card card--consumer">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <div class="card-meta">
+                            <span class="badge">소비자</span>
+                            <span class="card-index">01 / 02</span>
+                        </div>
+                        <h2>소비자 고객에게 발송</h2>
+                        <p>소비자 고객에게 알림톡을 보내요.</p>
+                    </div>
+                    <img src="../../site-s/solapi-kas/img/soda-logo-a.png" alt="소다 로고">
+                </div>
+
+                <form action="solapi-kas/form.php" method="post">
+                    <label for="consumer-phone">전송할 연락처</label>
+                    <input type="tel" id="consumer-phone" name="phone"
+                           autocomplete="tel" placeholder="연락처를 입력해 주세요" required>
+                    <button type="submit">고객에게 전송 <span aria-hidden="true">→</span></button>
+                </form>
+            </article>
+
+            <label class="switcher" for="business-focus" aria-hidden="true">
+                <span></span>
+            </label>
+
+            <article class="card card--business">
+                <div class="card-top">
+                    <div class="card-heading">
+                        <div class="card-meta">
+                            <span class="badge badge-business">사업자</span>
+                            <span class="card-index">02 / 02</span>
+                        </div>
+                        <h2>사업자 고객에게 발송</h2>
+                        <p>사업자 고객에게 알림톡을 보내요.</p>
+                    </div>
+                    <img src="../../site-s/solapi-kas/img/b2b-logo.png" alt="사업자 로고">
+                </div>
+
+                <form action="solapi-kas/form-b2b.php" method="post">
+                    <label for="business-phone">전송할 연락처</label>
+                    <input type="tel" id="business-phone" name="phone"
+                           autocomplete="tel" placeholder="연락처를 입력해 주세요" required>
+                    <button type="submit">사업자에게 전송 <span aria-hidden="true">→</span></button>
+                </form>
+            </article>
+        </section>
+    </main>
+    <script>
+        const cards = document.querySelector(".cards");
+        const toggle = document.querySelector("#business-focus");
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let isDragging = false;
+
+        cards.addEventListener("pointerdown", (event) => {
+            const card = event.target.closest(".card");
+            if (!card || event.button !== 0 ||
+                event.target.closest("button, input, select, textarea, label, a")) {
+                return;
+            }
+
+            event.preventDefault();
+            pointerId = event.pointerId;
+            startX = event.clientX;
+            startY = event.clientY;
+            isDragging = false;
+            card.setPointerCapture(pointerId);
+        });
+
+        cards.addEventListener("pointermove", (event) => {
+            if (event.pointerId !== pointerId) {
+                return;
+            }
+
+            const deltaX = event.clientX - startX;
+            const deltaY = event.clientY - startY;
+            if (Math.abs(deltaX) < 5 || Math.abs(deltaX) <= Math.abs(deltaY)) {
+                return;
+            }
+
+            isDragging = true;
+            cards.classList.add("is-dragging");
+            event.preventDefault();
+        });
+
+        cards.addEventListener("pointerup", (event) => {
+            if (event.pointerId !== pointerId) {
+                return;
+            }
+
+            if (isDragging) {
+                const threshold = Math.max(40, Math.min(70, cards.clientWidth * 0.1));
+                const deltaX = event.clientX - startX;
+                if (Math.abs(deltaX) >= threshold) {
+                    toggle.checked = deltaX < 0;
+                    toggle.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+
+                cards.classList.remove("is-dragging");
+            }
+
+            pointerId = null;
+            isDragging = false;
+        });
+
+        cards.addEventListener("pointercancel", () => {
+            pointerId = null;
+            isDragging = false;
+            cards.classList.remove("is-dragging");
+        });
+    </script>
+</body>
+</html>

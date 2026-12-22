@@ -1,0 +1,639 @@
+@charset "UTF-8";
+
+@font-face {
+  font-family: 'Isamanru';
+  src: url('https://cdn.jsdelivr.net/gh/yellopencil/yellopencil-webfonts@v1.8.0/fonts/isamanru/esamanru%20Light.ttf') format('truetype');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Isamanru';
+  src: url('https://cdn.jsdelivr.net/gh/yellopencil/yellopencil-webfonts@v1.8.0/fonts/isamanru/esamanru%20Medium.ttf') format('truetype');
+  font-weight: 700;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes title-enter {
+    0% {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(26px);
+    }
+    72% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(-3px);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+}
+
+@keyframes logo-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.82) rotate(-5deg);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.06) rotate(2deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+body {
+    margin: 0;
+    background: #f3f5fa;
+    color: #20283a;
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.5;
+    word-break: keep-all;
+}
+
+.page {
+    width: min(100% - 40px, 1000px);
+    margin: 0 auto;
+    padding: 76px 0;
+}
+
+.page-header {
+    position: relative;
+    margin-bottom: 36px;
+    padding-bottom: 25px;
+    animation: fade-up 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-header::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 58px;
+    height: 5px;
+    border-radius: 5px;
+    background: #e43b24;
+    content: "";
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #5265c8;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+
+h1 {
+    margin: 8px 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+}
+
+.page-header p {
+    margin: 0;
+    color: #647087;
+    font-size: 1rem;
+}
+
+.page-header h1 {
+    animation: title-enter 850ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.intros {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 116px;
+    margin-bottom: 24px;
+    padding: 22px 28px;
+    overflow: hidden;
+    border: 1px solid #e8eaf0;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(37, 49, 80, 0.08);
+}
+
+
+.intros > div {
+    position: relative;
+    z-index: 1;
+}
+
+.intro-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.intro-title h2 {
+    margin: 0;
+    color: #20283a;
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+    letter-spacing: -0.04em;
+}
+
+.intros p {
+    margin:0;
+    color: #647087;
+    font-size: 0.92rem;
+}
+
+.kakao-channel-logo {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+}
+
+.cards {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    height: 400px;
+}
+
+.card {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card--consumer {
+    animation-delay: 100ms;
+}
+
+.card--business {
+    animation-delay: 220ms;
+}
+
+.view-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.view-toggle:focus-visible + .card,
+.view-toggle:focus-visible ~ .switcher {
+    outline: 3px solid #8797f2;
+    outline-offset: 4px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 32px;
+    border: 1px solid #e6eaf2;
+    box-shadow: 0 18px 42px rgba(37, 49, 80, 0.12);
+    cursor: grab;
+    transition: flex-basis 700ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding 500ms ease, background-color 400ms ease, border-radius 500ms ease;
+}
+
+.card--consumer {
+    flex: 0 0 calc(80% - 12.8px);
+    /* border-top: 5px solid #7182e9; */
+    border-radius: 22px;
+    background: #fff;
+    color: #20283a;
+}
+
+.card--business {
+    flex: 0 0 calc(20% - 3.2px);
+    border: 1px solid #20365a;
+    /* border-top: 5px solid #e7b54a; */
+    border-radius: 22px;
+    background: #20365a;
+    color: #fff;
+}
+
+.card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 142px;
+}
+
+.card-heading {
+    min-width: 0;
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.card-index {
+    color: #9aa4b6;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.card--business .card-index {
+    color: #f1ce7b;
+}
+
+.card-top img {
+    width: 76px;
+    height: 56px;
+    object-fit: contain;
+    flex: 0 0 auto;
+    transition: transform 220ms ease;
+}
+
+.card-top img:hover {
+    transform: scale(1.08) rotate(-2deg);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #edf0ff;
+    color: #4658bd;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+
+.badge-business {
+    background: #fce8b3;
+    color: #624714;
+}
+
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 1.4rem;
+    letter-spacing: -0.04em;
+}
+
+.card-heading p {
+    margin: 0;
+    color: #6e788a;
+    font-size: 0.95rem;
+}
+
+.card--business .card-heading p {
+    color: #c3cee0;
+}
+
+label:not(.switcher) {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+input:not(.view-toggle),
+button {
+    width: 100%;
+    min-height: 52px;
+    font: inherit;
+    border-radius: 10px;
+}
+
+input:not(.view-toggle) {
+    padding: 0 14px;
+    border: 1px solid #d9deea;
+    background: #fff;
+    color: #20283a;
+    font-size: 1rem;
+}
+
+input:not(.view-toggle)::placeholder {
+    color: #8a94a5;
+}
+
+input:not(.view-toggle):focus-visible,
+button:focus-visible,
+.switcher:focus-visible {
+    outline: 3px solid #9faeff;
+    outline-offset: 3px;
+}
+
+button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 0 18px;
+    border: 0;
+    background: #5265c8;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 180ms ease, transform 180ms ease;
+}
+
+button:hover {
+    background: #4052b0;
+    transform: translateY(-1px);
+}
+
+.card--business button {
+    background: #e7b54a;
+    color: #26334b;
+}
+
+.card--business button:hover {
+    background: #f2c968;
+}
+
+button span {
+    font-size: 1.2rem;
+}
+
+.switcher {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: calc(80% - 3px);
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border: 4px solid #f3f5fa;
+    border-radius: 50%;
+    background: #e7b54a;
+    box-shadow: 0 10px 24px rgba(24, 37, 65, 0.28);
+    color: #20365a;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: left 650ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 220ms ease, background-color 200ms ease, color 200ms ease;
+}
+
+.cards.is-dragging .card,
+.cards.is-dragging .switcher {
+    transition: none;
+}
+
+.cards.is-dragging .card {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.switcher:hover {
+    background: #20365a;
+    color: #fff;
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+.switcher span::before {
+    content: ">";
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.view-toggle:checked ~ .switcher {
+    left: calc(20% + 3px);
+}
+
+.view-toggle:checked ~ .switcher span::before {
+    content: "<";
+}
+
+.card--business {
+    padding: 20px 14px;
+}
+
+.card--business .card-top {
+    justify-content: center;
+    min-height: 0;
+}
+
+.card--business .card-heading {
+    display: flex;
+    justify-content: center;
+}
+
+.card--business .card-meta,
+.card--business .card-heading p,
+.card--business .card-top img,
+.card--business form {
+    display: none;
+}
+
+.card--business h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.05rem;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    transition: color 250ms ease, letter-spacing 350ms ease;
+}
+
+.view-toggle:checked ~ .card--consumer {
+    padding: 20px 14px;
+    flex-basis: calc(20% - 3.2px);
+}
+
+.view-toggle:checked ~ .card--consumer .card-top {
+    justify-content: center;
+    min-height: 0;
+}
+
+.view-toggle:checked ~ .card--consumer .card-heading {
+    display: flex;
+    justify-content: center;
+}
+
+.view-toggle:checked ~ .card--consumer .card-meta,
+.view-toggle:checked ~ .card--consumer .card-heading p,
+.view-toggle:checked ~ .card--consumer .card-top img,
+.view-toggle:checked ~ .card--consumer form {
+    display: none;
+}
+
+.view-toggle:checked ~ .card--consumer h2 {
+    margin: 0;
+    color: #20283a;
+    font-size: 1.05rem;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+}
+
+.view-toggle:checked ~ .switcher + .card--business {
+    padding: 32px;
+    flex-basis: calc(80% - 12.8px);
+}
+
+.view-toggle:checked ~ .switcher + .card--business .card-top {
+    justify-content: space-between;
+    min-height: 142px;
+}
+
+.view-toggle:checked ~ .switcher + .card--business .card-heading {
+    display: block;
+}
+
+.view-toggle:checked ~ .switcher + .card--business .card-meta,
+.view-toggle:checked ~ .switcher + .card--business .card-heading p,
+.view-toggle:checked ~ .switcher + .card--business .card-top img,
+.view-toggle:checked ~ .switcher + .card--business form {
+    display: block;
+}
+
+.view-toggle:checked ~ .switcher + .card--business .card-meta {
+    display: flex;
+}
+
+.view-toggle:checked ~ .switcher + .card--business h2 {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: 1.4rem;
+    writing-mode: horizontal-tb;
+    white-space: normal;
+}
+
+.view-toggle:not(:checked) ~ .card--consumer .card-meta,
+.view-toggle:not(:checked) ~ .card--consumer .card-heading p,
+.view-toggle:not(:checked) ~ .card--consumer .card-top img,
+.view-toggle:not(:checked) ~ .card--consumer form {
+    animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-toggle:not(:checked) ~ .card--consumer .card-top img,
+.view-toggle:checked ~ .switcher + .card--business .card-top img {
+    animation: logo-pop 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-toggle:checked ~ .switcher + .card--business .card-meta,
+.view-toggle:checked ~ .switcher + .card--business .card-heading p,
+.view-toggle:checked ~ .switcher + .card--business form {
+    animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-toggle:checked ~ .switcher + .card--business h2 {
+    animation: fade-up 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 700px) {
+    .page {
+        width: min(100% - 28px, 540px);
+        padding: 44px 0;
+    }
+
+    .page-header {
+        margin-bottom: 28px;
+    }
+
+    .intros {
+        min-height: 100px;
+        margin-bottom: 20px;
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+
+    .intro-title {
+        gap: 10px;
+    }
+
+    .intro-title h2 {
+        font-size: 1.1rem;
+    }
+
+    .kakao-channel-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .intros p {
+        margin: 6px 0 0 50px;
+        font-size: 0.82rem;
+    }
+
+    .cards {
+        height: 390px;
+    }
+
+    .card,
+    .view-toggle:checked ~ .switcher + .card--business {
+        padding: 24px 18px;
+    }
+
+    .card--business,
+    .view-toggle:checked ~ .card--consumer {
+        padding: 20px 8px;
+    }
+
+    .card-top,
+    .view-toggle:checked ~ .switcher + .card--business .card-top {
+        min-height: 130px;
+    }
+
+    .card-top img {
+        width: 48px;
+        height: 42px;
+    }
+
+    .card h2,
+    .view-toggle:checked ~ .switcher + .card--business h2 {
+        font-size: 1.12rem;
+    }
+
+    .card--business h2,
+    .view-toggle:checked ~ .card--consumer h2 {
+        font-size: 0.9rem;
+    }
+
+    .card-heading p {
+        font-size: 0.84rem;
+    }
+
+    .switcher {
+        left: calc(80% - 3px);
+        width: 52px;
+        height: 52px;
+    }
+
+    .view-toggle:checked ~ .switcher {
+        left: calc(20% + 3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+    }
+
+    .cards .card {
+        transition: flex-basis 700ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+}
