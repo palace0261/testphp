@@ -129,6 +129,7 @@ h1 {
     margin-bottom: 24px;
     padding: 22px 28px;
     overflow: hidden;
+    background: #fff;
     border: 1px solid #e8eaf0;
     border-radius: 20px;
     box-shadow: 0 12px 30px rgba(37, 49, 80, 0.08);

@@ -43,6 +43,16 @@ check($calls[0][2]['messages'][0]['kakaoOptions']['variables'] === ['#{홍길동
 check($calls[1][2]['registerId'] === 'user@example.test' && strpos($calls[1][2]['contents'], '01012345678') !== false, 'flow content');
 
 $calls = [];
+$businessConfig = $config;
+$businessConfig['solapi_channel_id'] = 'KA01PF2612230331150692dICsDFbZTH';
+$businessConfig['solapi_template_id'] = 'KA01TP221025083117992xkz17KyvNbr';
+[$status] = sendCallback($input, $businessConfig, $post);
+check($status === 200 && count($calls) === 2, 'business send and flow');
+check($calls[0][2]['messages'][0]['kakaoOptions']['pfId'] === $businessConfig['solapi_channel_id'] &&
+    $calls[0][2]['messages'][0]['kakaoOptions']['templateId'] === $businessConfig['solapi_template_id'], 'business channel and template');
+check($calls[1][2]['registerId'] === 'user@example.test' && strpos($calls[1][2]['contents'], '01012345678') !== false, 'business flow content');
+
+$calls = [];
 $suffixInput = $input;
 $suffixInput['template_url'] = 'example.test/guide';
 [$status] = sendCallback($suffixInput, $config, $post);

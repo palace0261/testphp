@@ -16,3 +16,7 @@ php -d 'curl.cainfo=C:\xampp\apache\bin\curl-ca-bundle.crt' -d 'openssl.cafile=C
 배포 주소는 HTTPS를 내부 HTTP로 전달하는 Cloudtype 프록시 환경을 위해
 `site-s/solapi-kas/config.php`의 허용 출처에 등록되어 있습니다. 배포 도메인을
 변경하면 해당 설정도 함께 변경해야 합니다.
+
+스마트 콜백의 소비자·사업자 발송은 각각 별도의 솔라피 채널을 사용하며, 같은
+템플릿과 Flow 채팅 설정을 사용합니다. 두 폼의 템플릿 변수 기본값은 이름 `고객`,
+URL `sodamedia.co.kr`입니다.
