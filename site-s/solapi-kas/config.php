@@ -1,5 +1,16 @@
 <?php
 
+function isAllowedKasOrigin(string $origin, string $host, string $scheme): bool
+{
+    $productionHost = 'port-9000-testphp-ma6q5cjy22737d6f.sel4.cloudtype.app';
+    $sameOrigin = $origin !== '' && hash_equals($scheme . '://' . $host, $origin);
+    $productionOrigin = $host === $productionHost && $origin === 'https://' . $productionHost;
+    $localOrigin = $host === '127.0.0.1:8000' &&
+        in_array($origin, ['http://127.0.0.1:5500', 'http://localhost:5500'], true);
+
+    return $sameOrigin || $productionOrigin || $localOrigin;
+}
+
 function loadKasEnvironment(): void
 {
     $envFile = getenv('SOLAPI_KAS_ENV_FILE');

@@ -6,10 +6,7 @@ require_once __DIR__ . '/config.php';
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $host = $_SERVER['HTTP_HOST'] ?? '';
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$sameOrigin = $origin !== '' && hash_equals($scheme . '://' . $host, $origin);
-$localOrigins = ['http://127.0.0.1:5500', 'http://localhost:5500'];
-$localOrigin = in_array($origin, $localOrigins, true) && $host === '127.0.0.1:8000';
-if (!$sameOrigin && !$localOrigin) {
+if (!isAllowedKasOrigin($origin, $host, $scheme)) {
     http_response_code(403);
     exit;
 }

@@ -10,6 +10,14 @@ function check($condition, string $message): void
     }
 }
 
+$productionHost = 'port-9000-testphp-ma6q5cjy22737d6f.sel4.cloudtype.app';
+check(isAllowedKasOrigin('https://' . $productionHost, $productionHost, 'http'), 'proxied production HTTPS');
+check(isAllowedKasOrigin('http://localhost:5500', '127.0.0.1:8000', 'http'), 'local preview');
+check(isAllowedKasOrigin('https://example.test', 'example.test', 'https'), 'same origin');
+check(!isAllowedKasOrigin('https://evil.test', $productionHost, 'http'), 'untrusted origin rejected');
+check(!isAllowedKasOrigin('https://' . $productionHost, 'evil.test', 'http'), 'wrong host rejected');
+check(!isAllowedKasOrigin('', $productionHost, 'http'), 'missing origin rejected');
+
 $config = [
     'solapi_api_key' => 'test-key',
     'solapi_api_secret' => 'test-secret',
@@ -98,7 +106,7 @@ try {
     loadKasEnvironment();
     check(getenv('SOLAPI_KAS_API_KEY') === 'server-test-key', 'server environment overrides dotenv');
 
-    putenv('SOLAPI_KAS_ENV_FILE=' . __DIR__ . '/.env.example');
+    putenv('SOLAPI_KAS_ENV_FILE=' . __FILE__);
     $rejected = false;
     try {
         loadKasEnvironment();
