@@ -119,7 +119,8 @@
             const button = consumerForm.querySelector("button");
             button.disabled = true;
             consumerResult.textContent = "전송 중입니다.";
-            const localPreview = location.hostname === "127.0.0.1" && location.port === "5500";
+            const localPreview = ["localhost", "127.0.0.1"].includes(location.hostname) &&
+                location.port === "5500";
             const endpoint = localPreview
                 ? "http://127.0.0.1:8000/site-s/solapi-kas/form.php"
                 : "../../site-s/solapi-kas/form.php";
